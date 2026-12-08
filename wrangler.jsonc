@@ -2,8 +2,13 @@
   // Déploiement Cloudflare : `npx wrangler deploy` depuis ce dossier
   "name": "boutique",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
   "assets": {
     "directory": "./",
     "not_found_handling": "404-page"
-  }
+  },
+  "routes": [
+    { "pattern": "iconicdoll.shop", "custom_domain": true },
+    { "pattern": "www.iconicdoll.shop", "custom_domain": true }
+  ]
 }
