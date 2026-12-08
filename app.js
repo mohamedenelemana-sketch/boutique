@@ -600,13 +600,13 @@ async function saveProduct(e) {
 
   if (pendingImage) {
     const path = `${p.id}-${Date.now()}.jpg`;
-    const up = await sb.storage.from("products").upload(path, pendingImage, { contentType: "image/jpeg", upsert: true });
-    if (up.error) { console.error(up.error); done(); toast(t("uploadError")); return; }
+    const up = await sb.storage.from("products").upload(path, pendingImage, { contentType: "image/jpeg", upsert: false });
+    if (up.error) { console.error(up.error); done(); toast(`${t("uploadError")} (${up.error.message || up.error.statusCode || "?"})`); return; }
     p.img = sb.storage.from("products").getPublicUrl(path).data.publicUrl;
   }
   const { error } = await sb.from("products").upsert(toRow(p));
   done();
-  if (error) { console.error(error); toast(t("errorGeneric")); return; }
+  if (error) { console.error(error); toast(`${t("errorGeneric")} (${error.message || "?"})`); return; }
   e.target.reset(); $("#pId").value = ""; pendingImage = null;
   await loadShop();
   toast(t("saved"));
@@ -698,7 +698,7 @@ document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click",
 $("#pImg").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   try { pendingImage = f ? await resizeImage(f) : null; }
-  catch { pendingImage = null; toast(t("uploadError")); }
+  catch (err) { pendingImage = null; e.target.value = ""; toast(`${t("uploadError")} (${err.message})`); }
 });
 $("#productForm").addEventListener("submit", saveProduct);
 $("#resetForm").addEventListener("click", () => { $("#pId").value = ""; pendingImage = null; });
