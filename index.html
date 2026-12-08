@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iconic Doll | Mode féminine en Mauritanie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+  <div class="topbar" data-i18n="topbar">Livraison à Nouakchott en 24h · Paiement à la livraison, Bankily, Masrvi, Sedad</div>
+
+  <header class="header">
+    <a href="#" class="logo" id="logo">
+      <img class="logo-mark" src="logo.png" alt="Iconic Doll">
+      <span class="logo-text" id="shopName">Iconic Doll</span>
+    </a>
+    <div class="search">
+      <input type="search" id="searchInput" data-i18n-ph="search" placeholder="Rechercher une melhfa, une robe…">
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" id="langBtn" type="button">العربية</button>
+      <button class="btn-ghost" id="adminBtn" type="button" data-i18n="admin" hidden>Gestion</button>
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="Panier">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="shopView">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow" data-i18n="heroEyebrow">Nouvelle collection</p>
+        <h1 data-i18n="heroTitle">L'élégance mauritanienne, à portée de main</h1>
+        <p data-i18n="heroSub">Melhfas en voile, robes, abayas, bijoux, parfums et encens — choisis avec soin pour chaque occasion.</p>
+        <a href="#catalogue" class="btn-primary" data-i18n="heroCta">Découvrir la boutique</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="fabric f1"></div>
+        <div class="fabric f2"></div>
+        <div class="fabric f3"></div>
+        <img class="hero-logo" src="logo.png" alt="">
+      </div>
+    </section>
+
+    <section class="features">
+      <div><strong data-i18n="f1t">Livraison rapide</strong><span data-i18n="f1d">Nouakchott, Nouadhibou et toutes les wilayas</span></div>
+      <div><strong data-i18n="f2t">Paiement facile</strong><span data-i18n="f2d">À la livraison ou par Bankily / Masrvi / Sedad</span></div>
+      <div><strong data-i18n="f3t">Commande WhatsApp</strong><span data-i18n="f3d">Votre panier envoyé directement à la boutique</span></div>
+    </section>
+
+    <section id="catalogue" class="catalogue">
+      <div class="section-head">
+        <h2 data-i18n="catalogue">Nos produits</h2>
+        <select id="sortSelect">
+          <option value="new" data-i18n="sortNew">Nouveautés</option>
+          <option value="asc" data-i18n="sortAsc">Prix croissant</option>
+          <option value="desc" data-i18n="sortDesc">Prix décroissant</option>
+        </select>
+      </div>
+      <div class="categories" id="categories"></div>
+      <div class="grid" id="productGrid"></div>
+      <p class="empty" id="emptyMsg" hidden data-i18n="empty">Aucun produit trouvé.</p>
+    </section>
+  </main>
+
+  <!-- Gestion (admin) -->
+  <main id="adminView" hidden>
+    <section class="admin">
+      <div class="section-head">
+        <h2 data-i18n="adminTitle">Gestion de la boutique</h2>
+        <div class="form-actions">
+          <button class="btn-ghost" id="backShop" type="button" data-i18n="backShop">← Retour à la boutique</button>
+          <button class="btn-danger" id="logoutBtn" type="button" data-i18n="logout">Se déconnecter</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab active" data-tab="products" type="button" data-i18n="tabProducts">Produits</button>
+        <button class="tab" data-tab="orders" type="button" data-i18n="tabOrders">Commandes</button>
+        <button class="tab" data-tab="settings" type="button" data-i18n="tabSettings">Paramètres</button>
+      </div>
+
+      <div class="tab-panel" id="panel-products">
+        <form id="productForm" class="card form-grid">
+          <input type="hidden" id="pId">
+          <label><span data-i18n="fName">Nom (français)</span><input id="pName" required></label>
+          <label><span data-i18n="fNameAr">Nom (arabe)</span><input id="pNameAr" dir="rtl"></label>
+          <label><span data-i18n="fCat">Catégorie</span><select id="pCat"></select></label>
+          <label><span data-i18n="fPrice">Prix (MRU)</span><input id="pPrice" type="number" min="0" required></label>
+          <label><span data-i18n="fOld">Ancien prix (optionnel)</span><input id="pOld" type="number" min="0"></label>
+          <label><span data-i18n="fStock">Stock</span><input id="pStock" type="number" min="0" value="10"></label>
+          <label><span data-i18n="fColors">Couleurs (séparées par des virgules)</span><input id="pColors" placeholder="Noir, Bleu, Rose"></label>
+          <label><span data-i18n="fImg">Photo</span><input id="pImg" type="file" accept="image/*"></label>
+          <label class="full"><span data-i18n="fDesc">Description</span><textarea id="pDesc" rows="2"></textarea></label>
+          <div class="full form-actions">
+            <button class="btn-primary" type="submit" data-i18n="save">Enregistrer</button>
+            <button class="btn-ghost" type="reset" id="resetForm" data-i18n="cancel">Annuler</button>
+          </div>
+        </form>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th></th><th data-i18n="fName">Nom</th><th data-i18n="fCat">Catégorie</th><th data-i18n="fPrice">Prix</th><th data-i18n="fStock">Stock</th><th></th></tr></thead>
+            <tbody id="adminProducts"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-orders" hidden>
+        <div class="stats" id="orderStats"></div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>#</th><th data-i18n="date">Date</th><th data-i18n="client">Cliente</th><th data-i18n="items">Articles</th><th data-i18n="total">Total</th><th data-i18n="status">Statut</th></tr></thead>
+            <tbody id="adminOrders"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-settings" hidden>
+        <form id="settingsForm" class="card form-grid">
+          <label><span data-i18n="sName">Nom de la boutique</span><input id="sName" required></label>
+          <label><span data-i18n="sWa">Numéro WhatsApp (avec 222)</span><input id="sWa" placeholder="22236000000" required></label>
+          <label><span data-i18n="sFeeNkc">Livraison Nouakchott (MRU)</span><input id="sFeeNkc" type="number" min="0"></label>
+          <label><span data-i18n="sFeeOther">Livraison autres villes (MRU)</span><input id="sFeeOther" type="number" min="0"></label>
+          <div class="full form-actions">
+            <button class="btn-primary" type="submit" data-i18n="save">Enregistrer</button>
+            <button class="btn-danger" type="button" id="resetData" data-i18n="resetData">Réinitialiser les données</button>
+          </div>
+        </form>
+        <form id="passwordForm" class="card form-grid">
+          <h3 class="full" data-i18n="pwTitle">Changer le mot de passe</h3>
+          <label><span data-i18n="pwCurrent">Mot de passe actuel</span><input id="pwCurrent" type="password" required autocomplete="current-password"></label>
+          <label><span data-i18n="pwNew">Nouveau mot de passe</span><input id="pwNew" type="password" required minlength="6" autocomplete="new-password"></label>
+          <div class="full form-actions">
+            <button class="btn-primary" type="submit" data-i18n="save">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong id="footerName">Iconic Doll</strong> · <span data-i18n="footer">Nouakchott, Mauritanie</span></p>
+  </footer>
+
+  <!-- Fiche produit -->
+  <dialog id="productDialog" class="dialog">
+    <button class="close" type="button" data-close>&times;</button>
+    <div class="pd" id="productDetail"></div>
+  </dialog>
+
+  <!-- Panier -->
+  <aside class="drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3 data-i18n="cart">Mon panier</h3>
+      <button class="close" type="button" id="closeCart">&times;</button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="row"><span data-i18n="subtotal">Sous-total</span><strong id="cartSubtotal">0 MRU</strong></div>
+      <button class="btn-primary block" id="checkoutBtn" type="button" data-i18n="checkout">Commander</button>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Commande -->
+  <dialog id="checkoutDialog" class="dialog">
+    <button class="close" type="button" data-close>&times;</button>
+    <h3 data-i18n="checkoutTitle">Finaliser la commande</h3>
+    <form id="checkoutForm" class="form-grid">
+      <label><span data-i18n="cName">Nom complet</span><input id="cName" required></label>
+      <label><span data-i18n="cPhone">Téléphone</span><input id="cPhone" type="tel" required placeholder="36 00 00 00"></label>
+      <label><span data-i18n="cCity">Ville</span>
+        <select id="cCity">
+          <option>Nouakchott</option><option>Nouadhibou</option><option>Rosso</option><option>Kiffa</option>
+          <option>Kaédi</option><option>Atar</option><option>Zouérate</option><option>Néma</option>
+          <option>Sélibaby</option><option>Aleg</option><option>Tidjikja</option><option>Akjoujt</option>
+        </select>
+      </label>
+      <label><span data-i18n="cAddr">Quartier / adresse</span><input id="cAddr" required placeholder="Tevragh Zeina, Ksar…"></label>
+      <label class="full"><span data-i18n="cPay">Mode de paiement</span>
+        <select id="cPay">
+          <option value="cod" data-i18n="payCod">Paiement à la livraison</option>
+          <option value="Bankily">Bankily</option>
+          <option value="Masrvi">Masrvi</option>
+          <option value="Sedad">Sedad</option>
+        </select>
+      </label>
+      <label class="full"><span data-i18n="cNote">Note (taille, couleur…)</span><textarea id="cNote" rows="2"></textarea></label>
+      <div class="full summary" id="checkoutSummary"></div>
+      <button class="btn-primary block full" type="submit" data-i18n="sendWa">Envoyer la commande sur WhatsApp</button>
+    </form>
+  </dialog>
+
+  <!-- Connexion administratrice -->
+  <dialog id="loginDialog" class="dialog login">
+    <button class="close" type="button" data-close>&times;</button>
+    <form id="loginForm" class="form-grid">
+      <div class="full login-head">
+        <img class="logo-mark" src="logo.png" alt="Iconic Doll">
+        <h3 id="loginTitle" data-i18n="loginTitle">Espace administratrice</h3>
+        <p id="loginHint" class="hint"></p>
+      </div>
+      <label class="full"><span data-i18n="password">Mot de passe</span><input id="loginPw" type="password" required autocomplete="current-password"></label>
+      <label class="full" id="loginPw2Wrap" hidden><span data-i18n="pwConfirm">Confirmer le mot de passe</span><input id="loginPw2" type="password" autocomplete="new-password"></label>
+      <p class="full error" id="loginError" hidden></p>
+      <button class="btn-primary block full" type="submit" id="loginSubmit" data-i18n="login">Se connecter</button>
+    </form>
+  </dialog>
+
+  <!-- Bouton WhatsApp flottant -->
+  <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.23 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29Z"/></svg>
+    <span class="wa-label" data-i18n="waLabel">Discuter avec nous</span>
+  </a>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js?v=9"></script>
+</body>
+</html>
