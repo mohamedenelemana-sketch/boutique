@@ -46,7 +46,7 @@ const DEFAULT_SETTINGS = { name: "Iconic Doll", whatsapp: "22248101045", feeNkc:
 const T = {
   fr: {
     topbar: "Livraison à Nouakchott en 24h · Paiement à la livraison, Bankily, Masrvi, Sedad",
-    search: "Rechercher une melhfa, une robe…", admin: "Gestion",
+    search: "Rechercher une melhfa, une robe…", searchAdmin: "Rechercher un produit, une cliente, un n° de commande…", admin: "Gestion",
     heroEyebrow: "Nouvelle collection", heroTitle: "L'élégance mauritanienne, à portée de main",
     heroSub: "Melhfas en voile, robes, abayas, bijoux, parfums et encens — choisis avec soin pour chaque occasion.",
     heroCta: "Découvrir la boutique",
@@ -54,7 +54,7 @@ const T = {
     f2t: "Paiement facile", f2d: "À la livraison ou par Bankily / Masrvi / Sedad",
     f3t: "Commande WhatsApp", f3d: "Votre panier envoyé directement à la boutique",
     catalogue: "Nos produits", sortNew: "Nouveautés", sortAsc: "Prix croissant", sortDesc: "Prix décroissant",
-    empty: "Aucun produit trouvé.", add: "Ajouter au panier", out: "Épuisé", promo: "Promo",
+    empty: "Aucun produit trouvé.", noResult: "Aucun résultat.", add: "Ajouter au panier", out: "Épuisé", promo: "Promo",
     color: "Couleur", size: "Taille", qty: "Quantité", inStock: "en stock",
     cart: "Mon panier", subtotal: "Sous-total", checkout: "Commander", emptyCart: "Votre panier est vide.",
     remove: "Retirer", added: "Ajouté au panier ✓",
@@ -87,7 +87,7 @@ const T = {
   },
   ar: {
     topbar: "توصيل في نواكشوط خلال 24 ساعة · الدفع عند الاستلام، بنكيلي، مصرفي، سداد",
-    search: "ابحثي عن ملحفة، فستان…", admin: "الإدارة",
+    search: "ابحثي عن ملحفة، فستان…", searchAdmin: "ابحثي عن منتج، زبونة، رقم طلب…", admin: "الإدارة",
     heroEyebrow: "تشكيلة جديدة", heroTitle: "الأناقة الموريتانية بين يديك",
     heroSub: "ملاحف، فساتين، عبايات، مجوهرات، عطور وبخور — مختارة بعناية لكل مناسبة.",
     heroCta: "اكتشفي المتجر",
@@ -95,7 +95,7 @@ const T = {
     f2t: "دفع سهل", f2d: "عند الاستلام أو عبر بنكيلي / مصرفي / سداد",
     f3t: "الطلب عبر واتساب", f3d: "سلتك تُرسل مباشرة إلى المتجر",
     catalogue: "منتجاتنا", sortNew: "الأحدث", sortAsc: "السعر: من الأقل", sortDesc: "السعر: من الأعلى",
-    empty: "لا توجد منتجات.", add: "أضيفي إلى السلة", out: "نفد", promo: "تخفيض",
+    empty: "لا توجد منتجات.", noResult: "لا توجد نتائج.", add: "أضيفي إلى السلة", out: "نفد", promo: "تخفيض",
     color: "اللون", size: "المقاس", qty: "الكمية", inStock: "متوفر",
     cart: "سلتي", subtotal: "المجموع الفرعي", checkout: "اطلبي الآن", emptyCart: "سلتك فارغة.",
     remove: "حذف", added: "تمت الإضافة ✓",
@@ -221,6 +221,7 @@ function applyLang() {
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  if (!$("#adminView").hidden) $("#searchInput").placeholder = t("searchAdmin");
   $("#langBtn").textContent = t("langBtn");
   renderAll();
 }
@@ -503,13 +504,21 @@ function showAdmin(show) {
   $("#shopView").hidden = show;
   $("#waFloat").hidden = show;
   $("#adminView").hidden = !show;
+  $("#searchInput").value = "";
+  $("#searchInput").placeholder = t(show ? "searchAdmin" : "search");
+  if (!show) renderProducts();
   window.scrollTo(0, 0);
   if (show) { renderAdmin(); loadOrders(); }
 }
 
 function renderAdmin() {
   $("#pCat").innerHTML = CATEGORIES.filter((c) => c.id !== "all").map((c) => `<option value="${c.id}">${c[lang]}</option>`).join("");
-  $("#adminProducts").innerHTML = [...data.products].reverse().map((p) => `
+  // La barre de recherche filtre aussi les produits et les commandes côté gestion
+  const q = $("#searchInput").value.trim().toLowerCase();
+  const match = (...vals) => !q || vals.join(" ").toLowerCase().includes(q);
+  const products = data.products.filter((p) => match(p.name, p.nameAr, p.desc, catName(p.cat)));
+  const orders = data.orders.filter((o) => match(o.id, o.name, o.phone, o.city, o.address, o.note, ...o.items.map((i) => i.name)));
+  $("#adminProducts").innerHTML = products.length ? [...products].reverse().map((p) => `
     <tr>
       <td><div class="mini">${productImage(p)}</div></td>
       <td>${esc(pName(p))}</td>
@@ -517,7 +526,7 @@ function renderAdmin() {
       <td>${money(p.price)}</td>
       <td style="color:${p.stock <= 3 ? "#b3261e" : "inherit"};font-weight:600">${p.stock}</td>
       <td><button class="link-btn" data-edit="${p.id}" type="button">${t("edit")}</button><button class="link-btn del" data-del="${p.id}" type="button">${t("del")}</button></td>
-    </tr>`).join("");
+    </tr>`).join("") : `<tr><td colspan="6" class="empty">${t(q ? "noResult" : "empty")}</td></tr>`;
 
   const delivered = data.orders.filter((o) => o.status === "delivered");
   $("#orderStats").innerHTML = [
@@ -529,7 +538,7 @@ function renderAdmin() {
 
   const statuses = ["new", "confirmed", "delivered", "cancelled"];
   const stLabel = { new: t("stNew"), confirmed: t("stConfirmed"), delivered: t("stDelivered"), cancelled: t("stCancelled") };
-  $("#adminOrders").innerHTML = data.orders.length ? [...data.orders].reverse().map((o) => `
+  $("#adminOrders").innerHTML = orders.length ? [...orders].reverse().map((o) => `
     <tr>
       <td>${o.id}</td>
       <td>${new Date(o.date).toLocaleString(lang === "ar" ? "ar-MR" : "fr-FR", { dateStyle: "short", timeStyle: "short" })}</td>
@@ -537,7 +546,7 @@ function renderAdmin() {
       <td>${o.items.map((i) => `${i.qty} × ${esc(i.name)}${[i.color, i.size].filter(Boolean).length ? ` <small>(${[i.color, i.size].filter(Boolean).map(esc).join(", ")})</small>` : ""}`).join("<br>")}</td>
       <td><strong>${money(o.total)}</strong></td>
       <td><select class="status-select" data-order="${o.id}">${statuses.map((s) => `<option value="${s}" ${s === o.status ? "selected" : ""}>${stLabel[s]}</option>`).join("")}</select></td>
-    </tr>`).join("") : `<tr><td colspan="6" class="empty">${t("noOrders")}</td></tr>`;
+    </tr>`).join("") : `<tr><td colspan="6" class="empty">${t(data.orders.length ? "noResult" : "noOrders")}</td></tr>`;
 
   const s = data.settings;
   $("#sName").value = s.name; $("#sWa").value = s.whatsapp; $("#sFeeNkc").value = s.feeNkc; $("#sFeeOther").value = s.feeOther;
@@ -624,7 +633,7 @@ $("#categories").addEventListener("click", (e) => {
   activeCat = b.dataset.cat;
   renderCategories(); renderProducts();
 });
-$("#searchInput").addEventListener("input", () => { if (!$("#adminView").hidden) showAdmin(false); renderProducts(); });
+$("#searchInput").addEventListener("input", () => { if (!$("#adminView").hidden) renderAdmin(); else renderProducts(); });
 $("#sortSelect").addEventListener("change", renderProducts);
 $("#productGrid").addEventListener("click", (e) => {
   const q = e.target.closest("[data-quick]");
