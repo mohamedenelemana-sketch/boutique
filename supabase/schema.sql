@@ -21,7 +21,7 @@ create policy "admins read self" on public.admins for select to authenticated us
 create table if not exists public.settings (
   id int primary key default 1 check (id = 1),
   name text not null default 'Iconic Doll',
-  whatsapp text not null default '22247478247',
+  whatsapp text not null default '22248101045',
   fee_nkc int not null default 100 check (fee_nkc >= 0),
   fee_other int not null default 300 check (fee_other >= 0)
 );

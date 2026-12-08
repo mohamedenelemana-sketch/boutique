@@ -41,7 +41,7 @@ const ICONS = {
   accessoires: '<circle cx="20" cy="36" r="10"/><circle cx="44" cy="36" r="10"/><path d="M30 36h4M10 34l-4-8M54 34l4-8"/>'
 };
 
-const DEFAULT_SETTINGS = { name: "Iconic Doll", whatsapp: "22247478247", feeNkc: 100, feeOther: 300 };
+const DEFAULT_SETTINGS = { name: "Iconic Doll", whatsapp: "22248101045", feeNkc: 100, feeOther: 300 };
 
 const T = {
   fr: {
